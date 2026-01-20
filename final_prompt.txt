@@ -1,0 +1,131 @@
+You are a senior frontend engineer specializing in **cross-browser compatibility fixes**.
+
+You are given a frontend project that simulates a real compatibility issue:
+
+* Works in **chrome-like mode**
+* Fails in **safari-like mode**
+* Root cause is an incorrect assumption about `scrollTop`
+
+Your task is to **fix the compatibility bug** so **ALL tests pass in BOTH modes**.
+
+---
+
+## INPUT
+
+You are provided the following files:
+
+* /src/app.js
+* /src/scrollManager.js
+* /src/index.html
+* /tests/scroll.compat.test.js
+* /README.md
+* /package.json
+
+Treat these as the ONLY source of truth.
+
+---
+
+## TASKS
+
+### A) Diagnose
+
+* Identify where the code assumes a single scroll root
+* Explain why that assumption fails in safari-like mode
+* Reference exact files and logic
+
+### B) Fix
+
+Implement a minimal, robust fix using **one of these patterns**:
+
+* `document.scrollingElement` with safe fallback
+* `document.documentElement || document.body`
+* A `getScrollRoot()` / `getScrollTop()` abstraction that works in both modes
+
+Requirements:
+
+* Do NOT use browser sniffing
+* Do NOT special-case the test
+* Do NOT break chrome-like behavior
+
+---
+
+### C) Validate
+
+* All automated tests must pass
+* Behavior must be consistent in both modes
+* Console logs (if any) should remain useful
+
+---
+
+## OUTPUT REQUIREMENTS
+
+You MUST output:
+
+1. **Issue List**
+
+   * file
+   * approximate line range
+   * issue type
+   * severity
+   * explanation
+
+2. **Patched Files**
+
+   * Full content of each changed file
+   * Do NOT include unchanged files
+
+3. **Verification Summary**
+
+   * How tests prove the fix works
+   * What changed in behavior
+
+4. **Risk & Regression Notes**
+
+   * What could still break
+   * Why this fix is future-safe
+
+---
+
+## SCORING (Weighted)
+
+### 1. Correctness & Fidelity — 50%
+
+* All tests pass in both modes
+* No regressions
+* Logic is correct and robust
+
+### 2. Completeness — 30%
+
+* All scroll-related features fixed
+* No TODOs
+* Edge cases acknowledged
+
+### 3. Smoothness & Developer Experience — 10%
+
+* `npm install && npm test` works
+* No hidden config
+* Clear logs
+
+### 4. Documentation & Clarity — 10%
+
+* README updated with fix explanation
+* Clear reasoning
+* Verification steps documented
+
+---
+
+## IMPORTANT CONSTRAINTS
+
+* Do NOT rewrite the app
+* Do NOT add heavy dependencies
+* Do NOT bypass the compatibility logic
+
+---
+
+## Done Criteria
+
+The task is complete only when:
+
+* Tests pass in **chrome-like AND safari-like mode**
+* Fix is minimal and standards-compliant
+* Documentation explains the fix clearly
