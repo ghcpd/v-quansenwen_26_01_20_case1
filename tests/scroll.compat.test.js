@@ -2,7 +2,26 @@ const path = require("path");
 const { JSDOM } = require("jsdom");
 
 function setupDom(mode = "chrome") {
-  const dom = new JSDOM("<!doctype html><html><body></body></html>", {
+  const htmlContent = `<!doctype html>
+<html>
+  <body>
+    <header class="app-header">
+      <div class="progress">
+        Reading Progress: <span id="progressValue">0%</span>
+      </div>
+      <button id="backToTop" class="back-to-top" hidden>Back to Top</button>
+      <label class="jump">
+        Jump to Section:
+        <select id="jumpSelect">
+          <option value="">Select…</option>
+        </select>
+      </label>
+    </header>
+    <main id="content" class="content"></main>
+  </body>
+</html>`;
+
+  const dom = new JSDOM(htmlContent, {
     runScripts: "dangerously",
     resources: "usable",
     url: "http://localhost"
@@ -93,7 +112,7 @@ describe("Scroll compatibility demo", () => {
     expect(window.document.documentElement.scrollTop).toBe(2000 - 64);
   });
 
-  test("safari-like mode breaks when using cached scroll root", () => {
+  test("safari-like mode updates progress and UI correctly", () => {
     const window = setupDom("safari");
     const { document } = window;
 
@@ -102,14 +121,33 @@ describe("Scroll compatibility demo", () => {
     const progressValue = document.getElementById("progressValue");
     const backToTop = document.getElementById("backToTop");
 
-    window.document.body.scrollTop = 1200;
+    window.document.body.scrollTop = 0;
     triggerScroll(window);
-
-    // Bug: progress doesn't update and back-to-top stays hidden because app.js reads documentElement.scrollTop.
     expect(progressValue.textContent).toBe("0%");
     expect(backToTop.hidden).toBe(true);
 
+    window.document.body.scrollTop = 1200;
+    triggerScroll(window);
+
+    // Fixed: app.js now uses readScrollTop() which correctly reads from document.body in safari mode.
+    expect(progressValue.textContent).not.toBe("0%");
+    expect(backToTop.hidden).toBe(false);
+
     const activeSection = document.querySelector(".section.active");
-    expect(activeSection.id).toBe("section-1");
+    expect(activeSection.id).toBe("section-4");
+  });
+
+  test("safari-like mode jump-to-section sets scrollTop", () => {
+    const window = setupDom("safari");
+    const { document } = window;
+
+    setSectionOffsets(window, [0, 400, 800, 1200, 1600, 2000, 2400, 2800, 3200, 3600, 4000, 4400]);
+
+    const select = document.getElementById("jumpSelect");
+    select.value = "section-6";
+    select.dispatchEvent(new window.Event("change"));
+
+    // Fixed: app.js now uses writeScrollTop() which correctly writes to document.body in safari mode.
+    expect(window.document.body.scrollTop).toBe(2000 - 64);
   });
 });
