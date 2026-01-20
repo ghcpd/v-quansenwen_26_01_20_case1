@@ -12,9 +12,13 @@
     return state.mode || DEFAULT_MODE;
   }
 
-  // Refactor note: standardized on documentElement for consistent cross-browser results.
-  // This is intentionally wrong for Safari-like behavior in this demo.
+  // Returns the correct scrolling element for the current browser mode.
+  // Chrome-like: document.documentElement
+  // Safari-like: document.body
   function getScrollRoot() {
+    if (getMode() === "safari") {
+      return document.body;
+    }
     return document.documentElement;
   }
 
