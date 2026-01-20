@@ -54,8 +54,7 @@
   }
 
   function updateUI() {
-    // Standards-compliant scroll root assumption for all browsers.
-    const scrollTop = ScrollManager.getScrollRoot().scrollTop;
+    const scrollTop = ScrollManager.readScrollTop();
     const progress = computeProgress(scrollTop);
 
     progressValue.textContent = `${progress}%`;
@@ -72,8 +71,7 @@
       return;
     }
     const top = section.offsetTop - 64;
-    // Shared scroll helper guarantees correct behavior in all modern browsers.
-    ScrollManager.getScrollRoot().scrollTop = top;
+    ScrollManager.writeScrollTop(top);
     updateUI();
   }
 
@@ -82,7 +80,7 @@
   }
 
   function handleBackToTop() {
-    ScrollManager.getScrollRoot().scrollTop = 0;
+    ScrollManager.writeScrollTop(0);
     updateUI();
   }
 

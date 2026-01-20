@@ -12,26 +12,37 @@
     return state.mode || DEFAULT_MODE;
   }
 
-  // Refactor note: standardized on documentElement for consistent cross-browser results.
-  // This is intentionally wrong for Safari-like behavior in this demo.
   function getScrollRoot() {
-    return document.documentElement;
+    return document.scrollingElement || document.documentElement || document.body;
   }
 
   // Adapter layer that simulates different browser behaviors.
   function readScrollTop() {
-    if (getMode() === "safari") {
-      return document.body.scrollTop || 0;
+    const root = getScrollRoot();
+    const docElTop = document.documentElement ? document.documentElement.scrollTop || 0 : 0;
+    const bodyTop = document.body ? document.body.scrollTop || 0 : 0;
+
+    if (root && root.scrollTop) {
+      return root.scrollTop;
     }
-    return getScrollRoot().scrollTop || 0;
+
+    return Math.max(docElTop, bodyTop);
   }
 
   function writeScrollTop(value) {
-    if (getMode() === "safari") {
-      document.body.scrollTop = value;
-      return;
+    const root = getScrollRoot();
+
+    if (root) {
+      root.scrollTop = value;
     }
-    getScrollRoot().scrollTop = value;
+
+    if (document.documentElement && document.documentElement !== root) {
+      document.documentElement.scrollTop = value;
+    }
+
+    if (document.body && document.body !== root) {
+      document.body.scrollTop = value;
+    }
   }
 
   function getScrollHeight() {
