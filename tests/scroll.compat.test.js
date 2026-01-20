@@ -2,7 +2,26 @@ const path = require("path");
 const { JSDOM } = require("jsdom");
 
 function setupDom(mode = "chrome") {
-  const dom = new JSDOM("<!doctype html><html><body></body></html>", {
+  const html = `<!doctype html>
+<html>
+<body>
+  <header class="app-header">
+    <div class="progress">
+      Reading Progress: <span id="progressValue">0%</span>
+    </div>
+    <button id="backToTop" class="back-to-top" hidden>Back to Top</button>
+    <label class="jump">
+      Jump to Section:
+      <select id="jumpSelect">
+        <option value="">Select…</option>
+      </select>
+    </label>
+  </header>
+  <main id="content" class="content"></main>
+</body>
+</html>`;
+  
+  const dom = new JSDOM(html, {
     runScripts: "dangerously",
     resources: "usable",
     url: "http://localhost"
@@ -93,7 +112,7 @@ describe("Scroll compatibility demo", () => {
     expect(window.document.documentElement.scrollTop).toBe(2000 - 64);
   });
 
-  test("safari-like mode breaks when using cached scroll root", () => {
+  test("safari-like mode works correctly with cross-browser scroll adapter", () => {
     const window = setupDom("safari");
     const { document } = window;
 
@@ -105,11 +124,25 @@ describe("Scroll compatibility demo", () => {
     window.document.body.scrollTop = 1200;
     triggerScroll(window);
 
-    // Bug: progress doesn't update and back-to-top stays hidden because app.js reads documentElement.scrollTop.
-    expect(progressValue.textContent).toBe("0%");
-    expect(backToTop.hidden).toBe(true);
+    // Fixed: progress updates and back-to-top appears because app.js now uses readScrollTop().
+    expect(progressValue.textContent).not.toBe("0%");
+    expect(backToTop.hidden).toBe(false);
 
     const activeSection = document.querySelector(".section.active");
-    expect(activeSection.id).toBe("section-1");
+    expect(activeSection.id).toBe("section-4");
+  });
+
+  test("safari-like mode jump-to-section sets scrollTop on body", () => {
+    const window = setupDom("safari");
+    const { document } = window;
+
+    setSectionOffsets(window, [0, 400, 800, 1200, 1600, 2000, 2400, 2800, 3200, 3600, 4000, 4400]);
+
+    const select = document.getElementById("jumpSelect");
+    select.value = "section-6";
+    select.dispatchEvent(new window.Event("change"));
+
+    // Fixed: writeScrollTop writes to body.scrollTop in safari mode
+    expect(window.document.body.scrollTop).toBe(2000 - 64);
   });
 });
