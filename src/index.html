@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reading Progress & Scroll Navigation</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="progress">
+        Reading Progress: <span id="progressValue">0%</span>
+      </div>
+      <button id="backToTop" class="back-to-top" hidden>Back to Top</button>
+      <label class="jump">
+        Jump to Section:
+        <select id="jumpSelect">
+          <option value="">Select…</option>
+        </select>
+      </label>
+    </header>
+
+    <main id="content" class="content">
+      <!-- Sections injected by app.js -->
+    </main>
+
+    <script src="scrollManager.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

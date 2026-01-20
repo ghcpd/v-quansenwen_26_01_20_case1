@@ -1,0 +1,14 @@
+{
+  "name": "scroll-compat-bug-demo",
+  "version": "1.0.0",
+  "description": "Reading Progress & Scroll Navigation demo with simulated scrollTop compatibility bug.",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "jsdom": "^22.1.0"
+  }
+}

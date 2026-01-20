@@ -1,0 +1,80 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  --header-height: 64px;
+  --accent: #3b82f6;
+  --bg: #f8fafc;
+  --text: #0f172a;
+  --muted: #64748b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.app-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  background: white;
+  border-bottom: 1px solid #e2e8f0;
+  z-index: 10;
+}
+
+.progress {
+  font-weight: 600;
+}
+
+.back-to-top {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+
+.jump select {
+  margin-left: 8px;
+  padding: 6px 8px;
+}
+
+.content {
+  padding: calc(var(--header-height) + 24px) 24px 48px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.section {
+  padding: 24px;
+  margin-bottom: 24px;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+}
+
+.section h2 {
+  margin-top: 0;
+}
+
+.section.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.section p {
+  color: var(--muted);
+  line-height: 1.6;
+}
