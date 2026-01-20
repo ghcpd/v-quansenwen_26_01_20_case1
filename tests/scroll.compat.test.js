@@ -2,7 +2,25 @@ const path = require("path");
 const { JSDOM } = require("jsdom");
 
 function setupDom(mode = "chrome") {
-  const dom = new JSDOM("<!doctype html><html><body></body></html>", {
+  const html = `<!doctype html>
+  <html lang="en">
+    <head><meta charset="UTF-8"><title>Scroll Demo</title></head>
+    <body>
+      <header class="app-header">
+        <div class="progress">Reading Progress: <span id="progressValue">0%</span></div>
+        <button id="backToTop" class="back-to-top" hidden>Back to Top</button>
+        <label class="jump">
+          Jump to Section:
+          <select id="jumpSelect">
+            <option value="">Select…</option>
+          </select>
+        </label>
+      </header>
+      <main id="content" class="content"></main>
+    </body>
+  </html>`;
+
+  const dom = new JSDOM(html, {
     runScripts: "dangerously",
     resources: "usable",
     url: "http://localhost"
@@ -93,7 +111,7 @@ describe("Scroll compatibility demo", () => {
     expect(window.document.documentElement.scrollTop).toBe(2000 - 64);
   });
 
-  test("safari-like mode breaks when using cached scroll root", () => {
+  test("safari-like mode uses the correct scroll root", () => {
     const window = setupDom("safari");
     const { document } = window;
 
@@ -105,11 +123,10 @@ describe("Scroll compatibility demo", () => {
     window.document.body.scrollTop = 1200;
     triggerScroll(window);
 
-    // Bug: progress doesn't update and back-to-top stays hidden because app.js reads documentElement.scrollTop.
-    expect(progressValue.textContent).toBe("0%");
-    expect(backToTop.hidden).toBe(true);
+    expect(progressValue.textContent).toBe("30%");
+    expect(backToTop.hidden).toBe(false);
 
     const activeSection = document.querySelector(".section.active");
-    expect(activeSection.id).toBe("section-1");
+    expect(activeSection.id).toBe("section-4");
   });
 });

@@ -28,6 +28,10 @@ The simulation is injected at the code level via `ScrollManager` and does **not*
 
 This is caused by an intentional bug: the app assumes `document.documentElement` is always the scroll root.
 
+## Fix
+- Scroll reads and writes now go through a shared helper that prefers `document.scrollingElement` and falls back to both `document.documentElement` and `document.body` so either scroll root is handled.
+- The UI uses the helper instead of directly touching `scrollTop` on a single element, keeping Chrome-like and Safari-like behavior aligned.
+
 ## Running Tests
 
 ```bash
@@ -39,7 +43,7 @@ npm test
 - Progress updates in chrome-like mode
 - Back-to-top visibility toggles in chrome-like mode
 - Jump-to-section scrolls in chrome-like mode
-- Safari-like mode reproduces the compatibility bug
+- Safari-like mode now mirrors chrome-like behavior via the shared scroll helper
 
 ## Note
 No real Safari environment is required. All behavior differences are simulated in code.
